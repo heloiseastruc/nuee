@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -20,13 +20,13 @@
 <body>
 <div id="intro">
   <h1>Nuée</h1>
-  <p>Certains oiseaux quittent la nuée.<br>On ne les voit qu’à travers l’écran.</p>
-  <button id="go">Ouvrir la caméra</button>
+  <p>Some birds leave the flock.<br>You can only see them through the screen.</p>
+  <button id="go">Open camera</button>
 </div>
-<div id="hint" class="off">Visez la carte sous la manchette</div>
+<div id="hint" class="off">Point your phone at the bracelet</div>
 
 <a-scene id="scene"
-  mindar-image="imageTargetSrc: socle.mind; autoStart: false; uiScanning: no; uiLoading: no; uiError: yes; filterMinCF: 0.0001; filterBeta: 0.001"
+  mindar-image="imageTargetSrc: carte.mind; autoStart: false; uiScanning: no; uiLoading: no; uiError: yes; filterMinCF: 0.0001; filterBeta: 0.001"
   color-space="sRGB" renderer="colorManagement: true; antialias: true"
   vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
   <a-assets><a-asset-item id="oiseaux" src="oiseaux.glb"></a-asset-item></a-assets>
@@ -34,8 +34,8 @@
   <a-entity light="type: ambient; intensity: 0.9"></a-entity>
   <a-entity light="type: directional; intensity: 0.8" position="0.5 1 1"></a-entity>
   <a-entity id="cible" mindar-image-target="targetIndex: 0">
-    <!-- 1 unité = largeur de la carte A4 (29,7 cm) ; la scène Blender est en mètres, Z vers le haut -->
-    <a-entity id="vol" gltf-model="#oiseaux" rotation="90 0 0" scale="3.367 3.367 3.367" animation-mixer="loop: repeat"></a-entity>
+    <!-- 1 unit = card width (10 cm); Blender scene in metres, Z up ; la scène Blender est en mètres, Z vers le haut -->
+    <a-entity id="vol" gltf-model="#oiseaux" rotation="90 0 0" scale="10 10 10" animation-mixer="loop: repeat"></a-entity>
   </a-entity>
 </a-scene>
 
@@ -47,11 +47,14 @@
     const start=()=>scene.systems['mindar-image-system'].start();
     scene.hasLoaded ? start() : scene.addEventListener('loaded',start);
   });
+  // the flight restarts from the bracelet only if the card was out of view for more than 3 s
+  let lostAt=-1e12;
   cible.addEventListener('targetFound',()=>{
     hint.classList.add('off');
-    const m=vol.components['animation-mixer']; if(m&&m.mixer) m.mixer.setTime(0);
+    if(Date.now()-lostAt>3000){ const m=vol.components['animation-mixer']; if(m&&m.mixer) m.mixer.setTime(0); }
+    lostAt=Date.now()+1e12;
   });
-  cible.addEventListener('targetLost',()=>hint.classList.remove('off'));
+  cible.addEventListener('targetLost',()=>{ hint.classList.remove('off'); lostAt=Date.now(); });
 </script>
 </body>
 </html>
