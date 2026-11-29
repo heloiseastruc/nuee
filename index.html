@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Nuée</title>
+<script src="lib/aframe-v1.5.0.min.js"></script>
+<script src="lib/mindar-image-aframe.prod.js"></script>
+<script src="lib/aframe-extras.min.js"></script>
+<style>
+  html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:Georgia,"Times New Roman",serif;color:#f4f0e8}
+  #intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0e1430;text-align:center;padding:0 28px;transition:opacity .8s}
+  #intro h1{font-weight:400;font-size:44px;letter-spacing:.08em;margin:0 0 18px}
+  #intro p{font-size:16px;line-height:1.5;max-width:320px;margin:0 0 34px;opacity:.85}
+  #go{font:inherit;font-size:16px;color:#0e1430;background:#f4f0e8;border:0;border-radius:999px;padding:14px 30px;cursor:pointer}
+  #hint{position:fixed;left:0;right:0;bottom:36px;z-index:10;text-align:center;font-size:15px;letter-spacing:.04em;text-shadow:0 1px 6px rgba(0,0,0,.6);transition:opacity .6s;pointer-events:none}
+  .off{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="intro">
+  <h1>Nuée</h1>
+  <p>Certains oiseaux quittent la nuée.<br>On ne les voit qu’à travers l’écran.</p>
+  <button id="go">Ouvrir la caméra</button>
+</div>
+<div id="hint" class="off">Visez la carte sous la manchette</div>
+
+<a-scene id="scene"
+  mindar-image="imageTargetSrc: socle.mind; autoStart: false; uiScanning: no; uiLoading: no; uiError: yes; filterMinCF: 0.0001; filterBeta: 0.001"
+  color-space="sRGB" renderer="colorManagement: true; antialias: true"
+  vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+  <a-assets><a-asset-item id="oiseaux" src="oiseaux.glb"></a-asset-item></a-assets>
+  <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+  <a-entity light="type: ambient; intensity: 0.9"></a-entity>
+  <a-entity light="type: directional; intensity: 0.8" position="0.5 1 1"></a-entity>
+  <a-entity id="cible" mindar-image-target="targetIndex: 0">
+    <!-- 1 unité = largeur de la carte A4 (29,7 cm) ; la scène Blender est en mètres, Z vers le haut -->
+    <a-entity id="vol" gltf-model="#oiseaux" rotation="90 0 0" scale="3.367 3.367 3.367" animation-mixer="loop: repeat"></a-entity>
+  </a-entity>
+</a-scene>
+
+<script>
+  const intro=document.getElementById('intro'), hint=document.getElementById('hint');
+  const scene=document.getElementById('scene'), cible=document.getElementById('cible'), vol=document.getElementById('vol');
+  document.getElementById('go').addEventListener('click',()=>{
+    intro.classList.add('off'); hint.classList.remove('off');
+    const start=()=>scene.systems['mindar-image-system'].start();
+    scene.hasLoaded ? start() : scene.addEventListener('loaded',start);
+  });
+  cible.addEventListener('targetFound',()=>{
+    hint.classList.add('off');
+    const m=vol.components['animation-mixer']; if(m&&m.mixer) m.mixer.setTime(0);
+  });
+  cible.addEventListener('targetLost',()=>hint.classList.remove('off'));
+</script>
+</body>
+</html>
